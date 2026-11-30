@@ -93,6 +93,59 @@ public final class ConstructStreamConfigTest {
     }
 
     @Test
+    public void testWithEmptyPassword() {
+        final Map<String, Object> configMap = new HashMap<>();
+        configMap.put("dpl.pth_06.partitions", "partitions");
+        configMap.put("fs.s3a.endpoint", "endpoint");
+        configMap.put("dpl.pth_06.archive.db.username", "username");
+        configMap.put("dpl.pth_06.archive.db.password", "");
+        configMap.put("dpl.pth_06.archive.db.url", "url");
+        configMap.put("dpl.pth_06.archive.db.streamdb.name", "name");
+        configMap.put("dpl.pth_06.archive.db.journaldb.name", "name");
+        configMap.put("dpl.pth_06.archive.db.hideDatabaseExceptions", "hideDatabaseExceptions");
+        configMap.put("dpl.pth_06.archive.s3.skipNonRFC5424Files", "skipNonRFC5424Files");
+
+        final Config config = ConfigFactory.parseMap(configMap);
+
+        final ConstructStreamConfig constructStreamConfig = new ConstructStreamConfig(config);
+
+        final JsonObject expected = Json
+                .createObjectBuilder()
+                .add("dpl.pth_06.partitions", "partitions")
+                .add("fs.s3a.endpoint", "endpoint")
+                .add("dpl.pth_06.archive.db.username", "username")
+                .add("dpl.pth_06.archive.db.password", "")
+                .add("dpl.pth_06.archive.db.url", "url")
+                .add("dpl.pth_06.archive.db.streamdb.name", "name")
+                .add("dpl.pth_06.archive.db.journaldb.name", "name")
+                .add("dpl.pth_06.archive.db.hideDatabaseExceptions", "hideDatabaseExceptions")
+                .add("dpl.pth_06.archive.s3.skipNonRFC5424Files", "skipNonRFC5424Files")
+                .build();
+
+        Assertions.assertEquals(expected, constructStreamConfig.asJsonObject());
+    }
+
+    @Test
+    public void testWithNullPassword() {
+        final Map<String, Object> configMap = new HashMap<>();
+        configMap.put("dpl.pth_06.partitions", "partitions");
+        configMap.put("fs.s3a.endpoint", "endpoint");
+        configMap.put("dpl.pth_06.archive.db.username", "username");
+        configMap.put("dpl.pth_06.archive.db.password", null);
+        configMap.put("dpl.pth_06.archive.db.url", "url");
+        configMap.put("dpl.pth_06.archive.db.streamdb.name", "name");
+        configMap.put("dpl.pth_06.archive.db.journaldb.name", "name");
+        configMap.put("dpl.pth_06.archive.db.hideDatabaseExceptions", "hideDatabaseExceptions");
+        configMap.put("dpl.pth_06.archive.s3.skipNonRFC5424Files", "skipNonRFC5424Files");
+
+        final Config config = ConfigFactory.parseMap(configMap);
+
+        final ConstructStreamConfig constructStreamConfig = new ConstructStreamConfig(config);
+
+        Assertions.assertThrows(IllegalArgumentException.class, constructStreamConfig::asJsonObject);
+    }
+
+    @Test
     public void testWithMissingValue() {
         final Map<String, Object> configMap = new HashMap<>();
         configMap.put("dpl.pth_06.partitions", "partitions");

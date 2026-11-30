@@ -105,12 +105,15 @@ public final class ConstructStreamConfig implements Jsonable {
     @Override
     public JsonObject asJsonObject() {
         validate();
+
+        final String dbPassword = config.getString("dpl.pth_06.archive.db.password");
+
         return Json
                 .createObjectBuilder()
                 .add("dpl.pth_06.partitions", config.getString("dpl.pth_06.partitions"))
                 .add("fs.s3a.endpoint", config.getString("fs.s3a.endpoint"))
                 .add("dpl.pth_06.archive.db.username", config.getString("dpl.pth_06.archive.db.username"))
-                .add("dpl.pth_06.archive.db.password", "***")
+                .add("dpl.pth_06.archive.db.password", dbPassword.isEmpty() ? "" : "***")
                 .add("dpl.pth_06.archive.db.url", config.getString("dpl.pth_06.archive.db.url"))
                 .add("dpl.pth_06.archive.db.streamdb.name", config.getString("dpl.pth_06.archive.db.streamdb.name"))
                 .add("dpl.pth_06.archive.db.journaldb.name", config.getString("dpl.pth_06.archive.db.journaldb.name"))
