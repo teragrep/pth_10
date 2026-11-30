@@ -142,7 +142,20 @@ public final class ConstructStreamConfigTest {
 
         final ConstructStreamConfig constructStreamConfig = new ConstructStreamConfig(config);
 
-        Assertions.assertThrows(IllegalArgumentException.class, constructStreamConfig::asJsonObject);
+        final JsonObject expected = Json
+                .createObjectBuilder()
+                .add("dpl.pth_06.partitions", "partitions")
+                .add("fs.s3a.endpoint", "endpoint")
+                .add("dpl.pth_06.archive.db.username", "username")
+                .add("dpl.pth_06.archive.db.password", "<missing configuration>")
+                .add("dpl.pth_06.archive.db.url", "url")
+                .add("dpl.pth_06.archive.db.streamdb.name", "name")
+                .add("dpl.pth_06.archive.db.journaldb.name", "name")
+                .add("dpl.pth_06.archive.db.hideDatabaseExceptions", "hideDatabaseExceptions")
+                .add("dpl.pth_06.archive.s3.skipNonRFC5424Files", "skipNonRFC5424Files")
+                .build();
+
+        Assertions.assertEquals(expected, constructStreamConfig.asJsonObject());
     }
 
     @Test
@@ -162,7 +175,20 @@ public final class ConstructStreamConfigTest {
 
         final ConstructStreamConfig constructStreamConfig = new ConstructStreamConfig(config);
 
-        Assertions.assertThrows(IllegalArgumentException.class, constructStreamConfig::asJsonObject);
+        final JsonObject expected = Json
+                .createObjectBuilder()
+                .add("dpl.pth_06.partitions", "partitions")
+                .add("fs.s3a.endpoint", "endpoint")
+                .add("dpl.pth_06.archive.db.username", "username")
+                .add("dpl.pth_06.archive.db.password", "<missing configuration>")
+                .add("dpl.pth_06.archive.db.url", "url")
+                .add("dpl.pth_06.archive.db.streamdb.name", "name")
+                .add("dpl.pth_06.archive.db.journaldb.name", "name")
+                .add("dpl.pth_06.archive.db.hideDatabaseExceptions", "hideDatabaseExceptions")
+                .add("dpl.pth_06.archive.s3.skipNonRFC5424Files", "skipNonRFC5424Files")
+                .build();
+
+        Assertions.assertEquals(expected, constructStreamConfig.asJsonObject());
     }
 
     @Test

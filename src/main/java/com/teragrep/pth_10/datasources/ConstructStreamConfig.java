@@ -60,71 +60,92 @@ public final class ConstructStreamConfig implements Jsonable {
         this.config = config;
     }
 
-    private void validate() {
-        if (!config.hasPath("dpl.pth_06.partitions")) {
-            throw new IllegalArgumentException("Missing config value for 'dpl.pth_06.partitions'");
-        }
-
-        if (!config.hasPath("fs.s3a.endpoint")) {
-            throw new IllegalArgumentException("Missing config value for 'fs.s3a.endpoint'");
-        }
-
-        if (!config.hasPath("dpl.pth_06.archive.db.username")) {
-            throw new IllegalArgumentException("Missing config value for 'dpl.pth_06.archive.db.username'");
-        }
-
-        if (!config.hasPath("dpl.pth_06.archive.db.password")) {
-            throw new IllegalArgumentException("Missing config value for 'dpl.pth_06.archive.db.password'");
-        }
-
-        if (!config.hasPath("dpl.pth_06.archive.db.url")) {
-            throw new IllegalArgumentException("Missing config value for 'dpl.pth_06.archive.db.url'");
-        }
-
-        if (!config.hasPath("dpl.pth_06.archive.db.streamdb.name")) {
-            throw new IllegalArgumentException("Missing config value for 'dpl.pth_06.archive.db.streamdb.name'");
-        }
-
-        if (!config.hasPath("dpl.pth_06.archive.db.journaldb.name")) {
-            throw new IllegalArgumentException("Missing config value for 'dpl.pth_06.archive.db.journaldb.name'");
-        }
-
-        if (!config.hasPath("dpl.pth_06.archive.db.hideDatabaseExceptions")) {
-            throw new IllegalArgumentException(
-                    "Missing config value for 'dpl.pth_06.archive.db.hideDatabaseExceptions'"
-            );
-        }
-
-        if (!config.hasPath("dpl.pth_06.archive.s3.skipNonRFC5424Files")) {
-            throw new IllegalArgumentException("Missing config value for 'dpl.pth_06.archive.s3.skipNonRFC5424Files'");
-
-        }
-
-    }
-
     @Override
     public JsonObject asJsonObject() {
-        validate();
+        final String partitions;
+        if (config.hasPath("dpl.pth_06.partitions")) {
+            partitions = config.getString("dpl.pth_06.partitions");
+        }
+        else {
+            partitions = "<missing configuration>";
+        }
 
-        final String dbPassword = config.getString("dpl.pth_06.archive.db.password");
+        final String endpoint;
+        if (config.hasPath("fs.s3a.endpoint")) {
+            endpoint = config.getString("fs.s3a.endpoint");
+        }
+        else {
+            endpoint = "<missing configuration>";
+        }
+
+        final String username;
+        if (config.hasPath("dpl.pth_06.archive.db.username")) {
+            username = config.getString("dpl.pth_06.archive.db.username");
+        }
+        else {
+            username = "<missing configuration>";
+        }
+
+        final String password;
+        if (config.hasPath("dpl.pth_06.archive.db.password")) {
+            final String passwordValue = config.getString("dpl.pth_06.archive.db.password");
+            password = passwordValue.isEmpty() ? "" : "***";
+        }
+        else {
+            password = "<missing configuration>";
+        }
+
+        final String url;
+        if (config.hasPath("dpl.pth_06.archive.db.url")) {
+            url = config.getString("dpl.pth_06.archive.db.url");
+        }
+        else {
+            url = "<missing configuration>";
+        }
+
+        final String streamDbName;
+        if (config.hasPath("dpl.pth_06.archive.db.streamdb.name")) {
+            streamDbName = config.getString("dpl.pth_06.archive.db.streamdb.name");
+        }
+        else {
+            streamDbName = "<missing configuration>";
+        }
+
+        final String journalDbName;
+        if (config.hasPath("dpl.pth_06.archive.db.journaldb.name")) {
+            journalDbName = config.getString("dpl.pth_06.archive.db.journaldb.name");
+        }
+        else {
+            journalDbName = "<missing configuration>";
+        }
+
+        final String hideDatabaseExceptions;
+        if (config.hasPath("dpl.pth_06.archive.db.hideDatabaseExceptions")) {
+            hideDatabaseExceptions = config.getString("dpl.pth_06.archive.db.hideDatabaseExceptions");
+        }
+        else {
+            hideDatabaseExceptions = "<missing configuration>";
+        }
+
+        final String skipNonRfc5424Files;
+        if (config.hasPath("dpl.pth_06.archive.s3.skipNonRFC5424Files")) {
+            skipNonRfc5424Files = config.getString("dpl.pth_06.archive.s3.skipNonRFC5424Files");
+        }
+        else {
+            skipNonRfc5424Files = "<missing configuration>";
+        }
 
         return Json
                 .createObjectBuilder()
-                .add("dpl.pth_06.partitions", config.getString("dpl.pth_06.partitions"))
-                .add("fs.s3a.endpoint", config.getString("fs.s3a.endpoint"))
-                .add("dpl.pth_06.archive.db.username", config.getString("dpl.pth_06.archive.db.username"))
-                .add("dpl.pth_06.archive.db.password", dbPassword.isEmpty() ? "" : "***")
-                .add("dpl.pth_06.archive.db.url", config.getString("dpl.pth_06.archive.db.url"))
-                .add("dpl.pth_06.archive.db.streamdb.name", config.getString("dpl.pth_06.archive.db.streamdb.name"))
-                .add("dpl.pth_06.archive.db.journaldb.name", config.getString("dpl.pth_06.archive.db.journaldb.name"))
-                .add(
-                        "dpl.pth_06.archive.db.hideDatabaseExceptions",
-                        config.getString("dpl.pth_06.archive.db.hideDatabaseExceptions")
-                )
-                .add(
-                        "dpl.pth_06.archive.s3.skipNonRFC5424Files",
-                        config.getString("dpl.pth_06.archive.s3.skipNonRFC5424Files")
-                )
+                .add("dpl.pth_06.partitions", partitions)
+                .add("fs.s3a.endpoint", endpoint)
+                .add("dpl.pth_06.archive.db.username", username)
+                .add("dpl.pth_06.archive.db.password", password)
+                .add("dpl.pth_06.archive.db.url", url)
+                .add("dpl.pth_06.archive.db.streamdb.name", streamDbName)
+                .add("dpl.pth_06.archive.db.journaldb.name", journalDbName)
+                .add("dpl.pth_06.archive.db.hideDatabaseExceptions", hideDatabaseExceptions)
+                .add("dpl.pth_06.archive.s3.skipNonRFC5424Files", skipNonRfc5424Files)
                 .build();
     }
 
