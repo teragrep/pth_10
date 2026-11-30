@@ -82,23 +82,26 @@ public final class DPLErrorListenerImpl extends BaseErrorListener {
 
         if (e instanceof LexerNoViableAltException) {
             final LexerNoViableAltException lexerException = (LexerNoViableAltException) e;
-            offendingText = " with text: '" + lexerException
+            offendingText = "Following part of the query has incorrect syntax: '" + lexerException
                     .getInputStream()
                     .getText(Interval.of(lexerException.getStartIndex(), lexerException.getInputStream().index()))
                     + "'";
         }
         else if (offendingToken != null && offendingToken.getType() == DPLLexer.EOF) {
-            offendingText = ". End of query is not complete";
+            offendingText = "Unexpected end of query, an expression or argument may be incomplete";
         }
         else if (offendingToken != null && offendingToken.getText() != null) {
-            offendingText = " with text: '" + offendingToken.getText() + "'";
+            offendingText = "Following part of the query has incorrect syntax: '" + offendingToken.getText() + "'";
         }
         else {
-            offendingText = " in unknown token";
+            offendingText = "The query has incorrect syntax, but the specific part could not be reported.";
         }
 
-        if (e == null || e.getMessage() == null) {
+        if ((e == null || e.getMessage() == null) && (msg == null || msg.isEmpty())) {
             LOGGER.error("queryId <{}> Got an exception from <{}>, no message", queryName, listenedTo);
+        }
+        else if (msg != null && !msg.isEmpty()) {
+            LOGGER.error("queryId <{}> Got an exception from <{}> : <[{}>", queryName, listenedTo, msg);
         }
         else {
             LOGGER.error("queryId <{}> Got an exception from <{}> : <[{}]>", queryName, listenedTo, e.getMessage(), e);
@@ -107,7 +110,7 @@ public final class DPLErrorListenerImpl extends BaseErrorListener {
         throw new IllegalStateException(
                 String
                         .format(
-                                "%s failure on line %s, column %s%s\nPlease check that the query is written correctly. Otherwise, please report this error and include the query used and this error.",
+                                "%s failure on line %s, column %s.\n%s\nPlease check that the query is written correctly. Otherwise, please report this error and include the query used and this error.",
                                 listenedTo, line, charPositionInLine, offendingText
                         )
         );

@@ -65,7 +65,8 @@ public class DPLErrorListenerTest {
         final IllegalStateException e = Assertions.assertThrows(IllegalStateException.class, parser::root);
         Assertions
                 .assertEquals(
-                        "Parser failure on line 1, column 9 with text: 'eval'\n"
+                        "Parser failure on line 1, column 9.\n"
+                                + "Following part of the query has incorrect syntax: 'eval'\n"
                                 + "Please check that the query is written correctly. Otherwise, please report this error and include the query used and this error.",
                         e.getMessage()
                 );
@@ -81,7 +82,8 @@ public class DPLErrorListenerTest {
         final IllegalStateException e = Assertions.assertThrows(IllegalStateException.class, parser::root);
         Assertions
                 .assertEquals(
-                        "Lexer failure on line 1, column 15 with text: 'timet'\n"
+                        "Lexer failure on line 1, column 15.\n"
+                                + "Following part of the query has incorrect syntax: 'timet'\n"
                                 + "Please check that the query is written correctly. Otherwise, please report this error and include the query used and this error.",
                         e.getMessage()
                 );
@@ -97,7 +99,8 @@ public class DPLErrorListenerTest {
         final IllegalStateException e = Assertions.assertThrows(IllegalStateException.class, parser::root);
         Assertions
                 .assertEquals(
-                        "Parser failure on line 1, column 32. End of query is not complete\n"
+                        "Parser failure on line 1, column 32.\n"
+                                + "Unexpected end of query, an expression or argument may be incomplete\n"
                                 + "Please check that the query is written correctly. Otherwise, please report this error and include the query used and this error.",
                         e.getMessage()
                 );
