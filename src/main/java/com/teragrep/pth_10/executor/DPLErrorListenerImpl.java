@@ -101,7 +101,7 @@ public final class DPLErrorListenerImpl extends BaseErrorListener {
             LOGGER.error("queryId <{}> Got an exception from <{}>, no message", queryName, listenedTo);
         }
         else if (msg != null && !msg.isEmpty()) {
-            LOGGER.error("queryId <{}> Got an exception from <{}> : <[{}>", queryName, listenedTo, msg);
+            LOGGER.error("queryId <{}> Got an exception from <{}> : <[{}]>", queryName, listenedTo, msg);
         }
         else {
             LOGGER.error("queryId <{}> Got an exception from <{}> : <[{}]>", queryName, listenedTo, e.getMessage(), e);
