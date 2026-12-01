@@ -60,80 +60,33 @@ public final class ConstructStreamConfig implements Jsonable {
         this.config = config;
     }
 
+    private String valueOrDefault(final String key, final boolean censored) {
+        final String value;
+        if (censored && config.hasPath(key)) {
+            final String originalValue = config.getString(key);
+            value = originalValue.isEmpty() ? "" : "***";
+        }
+        else if (config.hasPath(key)) {
+            value = config.getString(key);
+        }
+        else {
+            value = "<missing configuration>";
+        }
+
+        return value;
+    }
+
     @Override
     public JsonObject asJsonObject() {
-        final String partitions;
-        if (config.hasPath("dpl.pth_06.partitions")) {
-            partitions = config.getString("dpl.pth_06.partitions");
-        }
-        else {
-            partitions = "<missing configuration>";
-        }
-
-        final String endpoint;
-        if (config.hasPath("fs.s3a.endpoint")) {
-            endpoint = config.getString("fs.s3a.endpoint");
-        }
-        else {
-            endpoint = "<missing configuration>";
-        }
-
-        final String username;
-        if (config.hasPath("dpl.pth_06.archive.db.username")) {
-            username = config.getString("dpl.pth_06.archive.db.username");
-        }
-        else {
-            username = "<missing configuration>";
-        }
-
-        final String password;
-        if (config.hasPath("dpl.pth_06.archive.db.password")) {
-            final String passwordValue = config.getString("dpl.pth_06.archive.db.password");
-            password = passwordValue.isEmpty() ? "" : "***";
-        }
-        else {
-            password = "<missing configuration>";
-        }
-
-        final String url;
-        if (config.hasPath("dpl.pth_06.archive.db.url")) {
-            url = config.getString("dpl.pth_06.archive.db.url");
-        }
-        else {
-            url = "<missing configuration>";
-        }
-
-        final String streamDbName;
-        if (config.hasPath("dpl.pth_06.archive.db.streamdb.name")) {
-            streamDbName = config.getString("dpl.pth_06.archive.db.streamdb.name");
-        }
-        else {
-            streamDbName = "<missing configuration>";
-        }
-
-        final String journalDbName;
-        if (config.hasPath("dpl.pth_06.archive.db.journaldb.name")) {
-            journalDbName = config.getString("dpl.pth_06.archive.db.journaldb.name");
-        }
-        else {
-            journalDbName = "<missing configuration>";
-        }
-
-        final String hideDatabaseExceptions;
-        if (config.hasPath("dpl.pth_06.archive.db.hideDatabaseExceptions")) {
-            hideDatabaseExceptions = config.getString("dpl.pth_06.archive.db.hideDatabaseExceptions");
-        }
-        else {
-            hideDatabaseExceptions = "<missing configuration>";
-        }
-
-        final String skipNonRfc5424Files;
-        if (config.hasPath("dpl.pth_06.archive.s3.skipNonRFC5424Files")) {
-            skipNonRfc5424Files = config.getString("dpl.pth_06.archive.s3.skipNonRFC5424Files");
-        }
-        else {
-            skipNonRfc5424Files = "<missing configuration>";
-        }
+        final String partitions = valueOrDefault("dpl.pth_06.partitions", false);
+        final String endpoint = valueOrDefault("fs.s3a.endpoint", false);
+        final String username = valueOrDefault("dpl.pth_06.archive.db.username", false);
+        final String password = valueOrDefault("dpl.pth_06.archive.db.password", true);
+        final String url = valueOrDefault("dpl.pth_06.archive.db.url", false);
+        final String streamDbName = valueOrDefault("dpl.pth_06.archive.db.streamdb.name", false);
+        final String journalDbName = valueOrDefault("dpl.pth_06.archive.db.journaldb.name", false);
+        final String hideDatabaseExceptions = valueOrDefault("dpl.pth_06.archive.db.hideDatabaseExceptions", false);
+        final String skipNonRfc5424Files = valueOrDefault("dpl.pth_06.archive.s3.skipNonRFC5424Files", false);
 
         return Json
                 .createObjectBuilder()
