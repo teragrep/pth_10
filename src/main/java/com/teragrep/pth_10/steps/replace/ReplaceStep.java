@@ -47,6 +47,7 @@ package com.teragrep.pth_10.steps.replace;
 
 import com.teragrep.pth_10.ast.commands.transformstatement.replace.ReplaceCmd;
 import org.apache.spark.sql.*;
+import org.apache.spark.sql.expressions.UserDefinedFunction;
 import org.apache.spark.sql.types.DataTypes;
 
 import java.util.List;
@@ -75,18 +76,18 @@ public final class ReplaceStep extends AbstractReplaceStep {
             }
         }
 
-        // Register the UDF used for the replace command
-        SparkSession ss = SparkSession.builder().getOrCreate();
-        ss.udf().register("UDF_Replace", new ReplaceCmd(), DataTypes.StringType);
+        final UserDefinedFunction replaceUDF = functions.udf(new ReplaceCmd(), DataTypes.StringType);
 
         // Apply the replace function to all given fields
         for (String field : this.listOfFields) {
             for (String contentToReplace : this.replacements.keySet()) {
                 final String contentToReplaceWith = this.replacements.get(contentToReplace);
-                final Column res = functions
-                        .callUDF("UDF_Replace", functions.col(field), functions.lit(contentToReplace), functions.lit(contentToReplaceWith));
+                final Column res = replaceUDF
+                        .apply(functions.col(field), functions.lit(contentToReplace), functions.lit(contentToReplaceWith));
 
-                dataset = dataset.withColumn(field, functions.col(field).cast(DataTypes.StringType)).withColumn(field, res);
+                dataset = dataset
+                        .withColumn(field, functions.col(field).cast(DataTypes.StringType))
+                        .withColumn(field, res);
             }
         }
 

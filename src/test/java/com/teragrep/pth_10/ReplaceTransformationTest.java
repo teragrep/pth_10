@@ -275,7 +275,7 @@ public class ReplaceTransformationTest {
                 });
         Assertions
                 .assertEquals(
-                        "Replace command is missing required arguments, values to replace and values to replace with must be specified.",
+                        "Replace command is missing required arguments, values to be replaced and their replacements must be specified.",
                         e.getMessage()
                 );
     }

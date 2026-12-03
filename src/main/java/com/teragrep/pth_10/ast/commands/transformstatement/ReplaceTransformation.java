@@ -99,7 +99,7 @@ public class ReplaceTransformation extends DPLParserBaseVisitor<Node> {
 
         if (contentToReplace == null || contentToReplace.isEmpty() || ctx.COMMAND_REPLACE_MODE_WITH() == null) {
             throw new IllegalArgumentException(
-                    "Replace command is missing required arguments, values to replace and values to replace with must be specified."
+                    "Replace command is missing required arguments, values to be replaced and their replacements must be specified."
             );
         }
 
@@ -107,7 +107,7 @@ public class ReplaceTransformation extends DPLParserBaseVisitor<Node> {
 
         if (replaceWith == null || replaceWith.isEmpty()) {
             throw new IllegalArgumentException(
-                    "Replace command is missing required arguments, values to replace and values to replace with must be specified."
+                    "Replace command is missing required arguments, values to be replaced and their replacements must be specified."
             );
         }
         replacements.put(contentToReplace, replaceWith);
