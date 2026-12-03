@@ -1231,17 +1231,17 @@ public class EvalStatement extends DPLParserBaseVisitor<Node> {
 
     private Node evalMethodAsinEmitCatalyst(DPLParser.EvalMethodAsinContext ctx) {
 
+        if (ctx.getChild(2).getText() == null || ctx.getChild(2).getText().isEmpty()) {
+            throw new IllegalArgumentException(
+                    "asin() function is missing required input, it takes values between the range [-1, 1]."
+            );
+        }
+
         final Column xCol = ((ColumnNode) visit(ctx.getChild(2))).getColumn();
-
         final UserDefinedFunction asinUDF = functions.udf(new AsinFunction(), DataTypes.DoubleType);
-        final SparkSession ss = SparkSession.builder().getOrCreate();
-        ss.udf().register("asinUDF", asinUDF);
+        final Column res = asinUDF.apply(xCol);
 
-        final Column res = functions.callUDF("asinUDF", xCol);
-
-        final Node rv = new ColumnNode(res);
-
-        return rv;
+        return new ColumnNode(res);
     }
 
     /**

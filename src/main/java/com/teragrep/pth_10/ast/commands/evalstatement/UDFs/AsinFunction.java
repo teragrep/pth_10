@@ -59,16 +59,24 @@ public final class AsinFunction implements UDF1<Object, Double>, Serializable {
     @Override
     // Take input value as Object, so it can be multiple different types
     public Double call(Object input) throws Exception {
-        final Double doubleValue = new DoubleValue(input).value();
+        final Double doubleValue;
+        try {
+            doubleValue = new DoubleValue(input).value();
+        }
+        catch (IllegalArgumentException e) {
+            throw new IllegalArgumentException(
+                    "Invalid input for asin() function, provide numerical values between the range [-1, 1]. "
+                            + e.getMessage()
+            );
+        }
 
         if (doubleValue >= -1.0 && doubleValue <= 1.0) {
             return asin.value(doubleValue);
         }
         else {
             throw new IllegalArgumentException(
-                    "Invalid input <[" + doubleValue + "]> , asin() function takes values between the range [-1, 1]."
+                    "Invalid input <[" + doubleValue + "]>, asin() function takes values between the range [-1, 1]."
             );
         }
-
     }
 }

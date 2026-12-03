@@ -5915,4 +5915,61 @@ public class evalTest {
                 );
     }
 
+    @Test
+    @DisabledIfSystemProperty(
+            named = "skipSparkTest",
+            matches = "true"
+    )
+    public void testAsinInvalidInputThrowsException() {
+        final String query = "index=index_A | eval a = asin(2)";
+        final String testFile = "src/test/resources/eval_test_ips*.jsonl";
+        final Throwable inputErrorMessage = new RootCause(
+                this.streamingTestUtil.performThrowingDPLTest(StreamingQueryException.class, query, testFile, ds -> {
+                })
+        ).exception();
+
+        Assertions
+                .assertEquals(
+                        "Invalid input <[2.0]>, asin() function takes values between the range [-1, 1].", inputErrorMessage.getMessage()
+                );
+    }
+
+    @Test
+    @DisabledIfSystemProperty(
+            named = "skipSparkTest",
+            matches = "true"
+    )
+    public void testAsinMissingInputThrowsException() {
+        final String query = "index=index_A | eval a = asin()";
+        final String testFile = "src/test/resources/eval_test_ips*.jsonl";
+        final IllegalArgumentException exceptionErrorMessage = this.streamingTestUtil
+                .performThrowingDPLTest(IllegalArgumentException.class, query, testFile, ds -> {
+                });
+
+        Assertions
+                .assertEquals(
+                        "asin() function is missing required input, it takes values between the range [-1, 1].",
+                        exceptionErrorMessage.getMessage()
+                );
+    }
+
+    @Test
+    @DisabledIfSystemProperty(
+            named = "skipSparkTest",
+            matches = "true"
+    )
+    public void testAsinWithNonnumericalStringInputsThrowsException() {
+        final String query = "index=index_A | eval a = \"value\" | eval b = asin(a)";
+        final String testFile = "src/test/resources/eval_test_ips*.jsonl";
+        final Throwable inputErrors = new RootCause(
+                this.streamingTestUtil.performThrowingDPLTest(StreamingQueryException.class, query, testFile, ds -> {
+                })
+        ).exception();
+
+        Assertions
+                .assertEquals(
+                        "Invalid input for asin() function, provide numerical values between the range [-1, 1]. Non-numerical string <[value]> cannot be converted to Double.",
+                        inputErrors.getMessage()
+                );
+    }
 }
