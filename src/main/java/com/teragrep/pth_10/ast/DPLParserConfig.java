@@ -174,7 +174,7 @@ public class DPLParserConfig {
         else if (config.get("earliest") != null && config.get("latest") != null) {
             // Both set
             // Calculate time range according to latest-earliest
-            LOGGER.info("config=<[{}]>", config);
+            LOGGER.trace("config=<[{}]>", config);
             r = (long) config.get("latestEpoch") - (long) config.get("earliestEpoch");
         }
         if (r < 0)

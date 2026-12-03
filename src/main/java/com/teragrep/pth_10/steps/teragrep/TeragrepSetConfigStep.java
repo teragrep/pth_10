@@ -101,7 +101,7 @@ public final class TeragrepSetConfigStep extends AbstractStep {
             throw new IllegalArgumentException("Unknown config value type: " + oldValue.valueType());
         }
 
-        LOGGER.info("queryId <{}> Set configuration <[{}]> to new value <[{}]>", catCtx.getQueryName(), key, value);
+        LOGGER.trace("queryId <{}> Set configuration <[{}]> to new value <[{}]>", catCtx.getQueryName(), key, value);
 
         catCtx.setConfig(newConfig);
 

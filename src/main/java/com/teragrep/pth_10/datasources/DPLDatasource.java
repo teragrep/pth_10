@@ -84,7 +84,14 @@ public class DPLDatasource {
     public Dataset<Row> constructStreams(ArchiveQuery archiveQuery, boolean isMetadataQuery) {
         // resolve archive Query which is then used with archiveDatasource
         LOGGER.info("queryId <{}> DPL Interpreter ArchiveQuery=<[{}]>", catCtx.getQueryName(), archiveQuery);
-        LOGGER.info("queryId <{}> DPL Interpreter constructStream config=<[{}]>", catCtx.getQueryName(), config);
+        if (LOGGER.isDebugEnabled()) {
+            LOGGER
+                    .debug(
+                            "queryId <{}> DPL Interpreter constructStream config=<[{}]>", catCtx.getQueryName(),
+                            new ConstructStreamConfig(config).asJsonObject()
+                    );
+        }
+
         if (!config.getBoolean("dpl.pth_06.enabled")) {
             throw new RuntimeException("Teragrep datasource was disabled: <dpl.pth_06.enabled=false>");
         }
