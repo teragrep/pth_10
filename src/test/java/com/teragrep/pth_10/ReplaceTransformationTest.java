@@ -234,4 +234,167 @@ public class ReplaceTransformationTest {
                         }
                 );
     }
+
+    @Test
+    @DisabledIfSystemProperty(
+            named = "skipSparkTest",
+            matches = "true"
+    )
+    public void testReplaceNumericalStrings() {
+        final String query = "| makeresults | eval value = 21 | replace 21 WITH 22 IN value";
+        streamingTestUtil.performDPLTest(query, testFile, res -> {
+            final StructType expectedSchema = new StructType(new StructField[] {
+                    new StructField("_time", DataTypes.TimestampType, true, new MetadataBuilder().build()),
+                    new StructField("value", DataTypes.StringType, true, new MetadataBuilder().build())
+            });
+
+            Assertions.assertEquals(expectedSchema, res.schema());
+
+            final List<String> valueLst = res
+                    .select("value")
+                    .collectAsList()
+                    .stream()
+                    .map(r -> r.getAs(0).toString())
+                    .collect(Collectors.toList());
+
+            Assertions.assertEquals(1, valueLst.size());
+            Assertions.assertEquals("22", valueLst.get(0));
+
+        });
+    }
+
+    @Test
+    @DisabledIfSystemProperty(
+            named = "skipSparkTest",
+            matches = "true"
+    )
+    public void testReplaceCommandWithMissingParametersThrowsException() {
+        final String query = "| makeresults | eval value = 21 | replace";
+        IllegalArgumentException e = this.streamingTestUtil
+                .performThrowingDPLTest(IllegalArgumentException.class, query, testFile, ds -> {
+                });
+        Assertions
+                .assertEquals(
+                        "Replace command is missing required arguments, values to be replaced and their replacements must be specified.",
+                        e.getMessage()
+                );
+    }
+
+    @Test
+    @DisabledIfSystemProperty(
+            named = "skipSparkTest",
+            matches = "true"
+    )
+    public void testReplaceWithMissingReplacementThrowsException() {
+        final String query = "| makeresults | eval value = 21 | replace 21 WITH";
+        IllegalArgumentException e = this.streamingTestUtil
+                .performThrowingDPLTest(IllegalArgumentException.class, query, testFile, ds -> {
+                });
+        Assertions
+                .assertEquals(
+                        "Replace command is missing required arguments, values to be replaced and their replacements must be specified.",
+                        e.getMessage()
+                );
+    }
+
+    @Test
+    @DisabledIfSystemProperty(
+            named = "skipSparkTest",
+            matches = "true"
+    )
+    public void testReplaceWithoutSpecifyingFieldsToReplaceIn() {
+        final String query = "| makeresults | eval a =21  | eval b = 21 | eval c = 21 | replace 21 WITH 22";
+        streamingTestUtil.performDPLTest(query, testFile, res -> {
+            final StructType expectedSchema = new StructType(new StructField[] {
+                    new StructField("_time", DataTypes.TimestampType, true, new MetadataBuilder().build()),
+                    new StructField("a", DataTypes.StringType, true, new MetadataBuilder().build()),
+                    new StructField("b", DataTypes.StringType, true, new MetadataBuilder().build()),
+                    new StructField("c", DataTypes.StringType, true, new MetadataBuilder().build())
+            });
+
+            Assertions.assertEquals(expectedSchema, res.schema());
+            final List<String> aLst = res
+                    .select("a")
+                    .collectAsList()
+                    .stream()
+                    .map(r -> r.getAs(0).toString())
+                    .collect(Collectors.toList());
+
+            final List<String> bLst = res
+                    .select("b")
+                    .collectAsList()
+                    .stream()
+                    .map(r -> r.getAs(0).toString())
+                    .collect(Collectors.toList());
+
+            final List<String> cLst = res
+                    .select("c")
+                    .collectAsList()
+                    .stream()
+                    .map(r -> r.getAs(0).toString())
+                    .collect(Collectors.toList());
+
+            Assertions.assertEquals(1, aLst.size());
+            Assertions.assertEquals("22", aLst.get(0));
+            Assertions.assertEquals("22", bLst.get(0));
+            Assertions.assertEquals("22", cLst.get(0));
+
+        });
+    }
+
+    @Test
+    @DisabledIfSystemProperty(
+            named = "skipSparkTest",
+            matches = "true"
+    )
+    public void testReplaceWithEmptyString() {
+        final String query = "| makeresults | eval value = 21 | replace 21 WITH \"\" IN value";
+        streamingTestUtil.performDPLTest(query, testFile, res -> {
+            final StructType expectedSchema = new StructType(new StructField[] {
+                    new StructField("_time", DataTypes.TimestampType, true, new MetadataBuilder().build()),
+                    new StructField("value", DataTypes.StringType, true, new MetadataBuilder().build())
+            });
+
+            Assertions.assertEquals(expectedSchema, res.schema());
+
+            final List<String> valueLst = res
+                    .select("value")
+                    .collectAsList()
+                    .stream()
+                    .map(r -> r.getAs(0).toString())
+                    .collect(Collectors.toList());
+
+            Assertions.assertEquals(1, valueLst.size());
+            Assertions.assertEquals("", valueLst.get(0));
+
+        });
+    }
+
+    @Test
+    @DisabledIfSystemProperty(
+            named = "skipSparkTest",
+            matches = "true"
+    )
+    public void testReplaceEmptyString() {
+        final String query = "| makeresults | eval value = \"\" | replace \"\" WITH none IN value";
+        streamingTestUtil.performDPLTest(query, testFile, res -> {
+            final StructType expectedSchema = new StructType(new StructField[] {
+                    new StructField("_time", DataTypes.TimestampType, true, new MetadataBuilder().build()),
+                    new StructField("value", DataTypes.StringType, true, new MetadataBuilder().build())
+            });
+
+            Assertions.assertEquals(expectedSchema, res.schema());
+
+            final List<String> valueLst = res
+                    .select("value")
+                    .collectAsList()
+                    .stream()
+                    .map(r -> r.getAs(0).toString())
+                    .collect(Collectors.toList());
+
+            Assertions.assertEquals(1, valueLst.size());
+            Assertions.assertEquals("none", valueLst.get(0));
+
+        });
+    }
 }
