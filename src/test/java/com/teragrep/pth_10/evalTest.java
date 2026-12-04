@@ -5923,7 +5923,7 @@ public class evalTest {
     public void testAtanhInvalidInputThrowsException() {
         final String query = "index=index_A | eval a = atanh(2)";
         final String testFile = "src/test/resources/eval_test_ips*.jsonl";
-        final Throwable e = new RootCause(
+        final Throwable exceptionMessage = new RootCause(
                 this.streamingTestUtil.performThrowingDPLTest(StreamingQueryException.class, query, testFile, ds -> {
                 })
         ).exception();
@@ -5931,7 +5931,7 @@ public class evalTest {
         Assertions
                 .assertEquals(
                         "Invalid input <[2.0]> , atanh() function takes values between the range [-1, 1].",
-                        e.getMessage()
+                        exceptionMessage.getMessage()
                 );
     }
 
@@ -5943,15 +5943,34 @@ public class evalTest {
     public void testAtanhMissingInputThrowsException() {
         final String query = "index=index_A | eval a = atanh()";
         final String testFile = "src/test/resources/eval_test_ips*.jsonl";
-        final IllegalArgumentException e = this.streamingTestUtil
+        final IllegalArgumentException exceptionMessage = this.streamingTestUtil
                 .performThrowingDPLTest(IllegalArgumentException.class, query, testFile, ds -> {
                 });
 
         Assertions
                 .assertEquals(
                         "atanh() function is missing required input, it takes values between the range [-1, 1].",
-                        e.getMessage()
+                        exceptionMessage.getMessage()
                 );
     }
 
+    @Test
+    @DisabledIfSystemProperty(
+            named = "skipSparkTest",
+            matches = "true"
+    )
+    public void testAtanhWithInvalidStringInputThrowsException() {
+        final String query = "index=index_A | eval a = atanh(\"one\")";
+        final String testFile = "src/test/resources/eval_test_ips*.jsonl";
+        final Throwable exceptionMessage = new RootCause(
+                this.streamingTestUtil.performThrowingDPLTest(StreamingQueryException.class, query, testFile, ds -> {
+                })
+        ).exception();
+
+        Assertions
+                .assertEquals(
+                        "Invalid input for atanh() function, provide numerical values between the range [-1, 1]. Non-numerical string <[one]> cannot be converted to Double.",
+                        exceptionMessage.getMessage()
+                );
+    }
 }
