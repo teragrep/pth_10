@@ -5915,4 +5915,62 @@ public class evalTest {
                 );
     }
 
+    @Test
+    @DisabledIfSystemProperty(
+            named = "skipSparkTest",
+            matches = "true"
+    )
+    public void testAcosInvalidInputThrowsException() {
+        final String query = "index=index_A | eval a = acos(2)";
+        final String testFile = "src/test/resources/eval_test_ips*.jsonl";
+        Throwable exceptionMesssage = new RootCause(
+                this.streamingTestUtil.performThrowingDPLTest(StreamingQueryException.class, query, testFile, ds -> {
+                })
+        ).exception();
+
+        Assertions
+                .assertEquals(
+                        "Invalid input <[2.0]> , acos() function takes values between the range [-1, 1].",
+                        exceptionMesssage.getMessage()
+                );
+    }
+
+    @Test
+    @DisabledIfSystemProperty(
+            named = "skipSparkTest",
+            matches = "true"
+    )
+    public void testAcosWithMissingInputsThrowsException() {
+        final String query = "index=index_A | eval a = acos()";
+        final String testFile = "src/test/resources/eval_test_ips*.jsonl";
+        IllegalArgumentException exceptionMessage = this.streamingTestUtil
+                .performThrowingDPLTest(IllegalArgumentException.class, query, testFile, ds -> {
+                });
+
+        Assertions
+                .assertEquals(
+                        "acos() function is missing required input, it takes values between the range [-1, 1].",
+                        exceptionMessage.getMessage()
+                );
+    }
+
+    @Test
+    @DisabledIfSystemProperty(
+            named = "skipSparkTest",
+            matches = "true"
+    )
+    public void testAcosWithInvalidStringInputThrowsException() {
+        final String query = "index=index_A | eval a = acos(\"one\")";
+        final String testFile = "src/test/resources/eval_test_ips*.jsonl";
+        Throwable exceptionMessage = new RootCause(
+                this.streamingTestUtil.performThrowingDPLTest(StreamingQueryException.class, query, testFile, ds -> {
+                })
+        ).exception();
+        Assertions
+                .assertEquals(
+                        "Invalid input for acos() function, provide numerical values between the range [-1, 1].Non-numerical string <[one]> cannot be converted to Double.",
+                        exceptionMessage.getMessage()
+                );
+    }
+
 }
