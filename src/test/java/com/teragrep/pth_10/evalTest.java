@@ -5930,7 +5930,8 @@ public class evalTest {
 
         Assertions
                 .assertEquals(
-                        "Invalid input <[2.0]>, asin() function takes values between the range [-1, 1].", inputErrorMessage.getMessage()
+                        "Invalid input <[2.0]>, asin() function takes values between the range [-1, 1].",
+                        inputErrorMessage.getMessage()
                 );
     }
 
