@@ -5915,4 +5915,60 @@ public class evalTest {
                 );
     }
 
+    @Test
+    @DisabledIfSystemProperty(
+            named = "skipSparkTest",
+            matches = "true"
+    )
+    public void testAcoshInvalidInputThrowsException() {
+        final String query = "index=index_A | eval a = acosh(-1)";
+        final String testFile = "src/test/resources/eval_test_ips*.jsonl";
+        final Throwable errorMessage = new RootCause(
+                this.streamingTestUtil.performThrowingDPLTest(StreamingQueryException.class, query, testFile, ds -> {
+                })
+        ).exception();
+
+        Assertions
+                .assertEquals("Invalid input <[-1.0]>, acosh() function takes values >= 1.", errorMessage.getMessage());
+    }
+
+    @Test
+    @DisabledIfSystemProperty(
+            named = "skipSparkTest",
+            matches = "true"
+    )
+    public void testAcoshMissingInputThrowsException() {
+        final String query = "index=index_A | eval a = acosh()";
+        final String testFile = "src/test/resources/eval_test_ips*.jsonl";
+        final IllegalArgumentException exceptionErrorMessage = this.streamingTestUtil
+                .performThrowingDPLTest(IllegalArgumentException.class, query, testFile, ds -> {
+                });
+
+        Assertions
+                .assertEquals(
+                        "Evaluation function acosh() is missing required input values, it takes numerical values >= 1.",
+                        exceptionErrorMessage.getMessage()
+                );
+    }
+
+    @Test
+    @DisabledIfSystemProperty(
+            named = "skipSparkTest",
+            matches = "true"
+    )
+    public void testAcoshWithNonnumericalStringInputsThrowsException() {
+        final String query = "index=index_A | eval a = \"zero\" | eval b = acosh(a)";
+        final String testFile = "src/test/resources/eval_test_ips*.jsonl";
+        final Throwable errorMessage = new RootCause(
+                this.streamingTestUtil.performThrowingDPLTest(StreamingQueryException.class, query, testFile, ds -> {
+                })
+        ).exception();
+
+        Assertions
+                .assertEquals(
+                        "Invalid input for evaluation function acosh(), provide numerical values >= 1. Non-numerical string <[zero]> cannot be converted to Double.",
+                        errorMessage.getMessage()
+                );
+    }
+
 }

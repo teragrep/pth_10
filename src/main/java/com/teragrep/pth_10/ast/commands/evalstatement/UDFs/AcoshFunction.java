@@ -59,14 +59,24 @@ public final class AcoshFunction implements UDF1<Object, Double>, Serializable {
     @Override
     // Take input value as Object, so it can be multiple different types
     public Double call(Object input) throws Exception {
-        final Double doubleValue = new DoubleValue(input).value();
+        final Double doubleValue;
+
+        try {
+            doubleValue = new DoubleValue(input).value();
+        }
+        catch (IllegalArgumentException exception) {
+            throw new IllegalArgumentException(
+                    "Invalid input for evaluation function acosh(), provide numerical values >= 1. "
+                            + exception.getMessage()
+            );
+        }
 
         if (doubleValue >= 1.0) {
             return acosh.value(doubleValue);
         }
         else {
             throw new IllegalArgumentException(
-                    "Invalid input <[" + doubleValue + "]> , acosh() function takes values >= 1."
+                    "Invalid input <[" + doubleValue + "]>, acosh() function takes values >= 1."
             );
         }
 
