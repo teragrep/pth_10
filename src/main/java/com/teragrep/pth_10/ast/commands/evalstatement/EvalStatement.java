@@ -1231,7 +1231,7 @@ public class EvalStatement extends DPLParserBaseVisitor<Node> {
 
     private Node evalMethodAsinEmitCatalyst(DPLParser.EvalMethodAsinContext ctx) {
 
-        if (ctx.evalStatement() == null || ctx.evalStatement().getText().isEmpty()) {
+        if (ctx.evalStatement().getText() == null || ctx.evalStatement().getText().isEmpty()) {
             throw new IllegalArgumentException(
                     "asin() function is missing required input, it takes values between the range [-1, 1]."
             );
