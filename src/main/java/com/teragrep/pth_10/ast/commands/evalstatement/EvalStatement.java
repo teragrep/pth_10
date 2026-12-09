@@ -1161,16 +1161,17 @@ public class EvalStatement extends DPLParserBaseVisitor<Node> {
 
     private Node evalMethodAcoshEmitCatalyst(DPLParser.EvalMethodAcoshContext ctx) {
 
-        final Column xCol = ((ColumnNode) visit(ctx.getChild(2))).getColumn();
+        if (ctx.evalStatement().getText() == null || ctx.evalStatement().getText().isEmpty()) {
+            throw new IllegalArgumentException(
+                    "Evaluation function acosh() is missing required input values, it takes numerical values >= 1."
+            );
+        }
 
+        final Column xCol = ((ColumnNode) visit(ctx.evalStatement())).getColumn();
         final UserDefinedFunction acoshUDF = functions.udf(new AcoshFunction(), DataTypes.DoubleType);
-        final SparkSession ss = SparkSession.builder().getOrCreate();
-        ss.udf().register("acoshUDF", acoshUDF);
+        final Column res = acoshUDF.apply(xCol);
 
-        final Column res = functions.callUDF("acoshUDF", xCol);
-        final Node rv = new ColumnNode(res);
-
-        return rv;
+        return new ColumnNode(res);
     }
 
     /**
