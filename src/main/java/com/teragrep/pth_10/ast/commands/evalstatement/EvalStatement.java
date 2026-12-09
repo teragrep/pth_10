@@ -1372,13 +1372,13 @@ public class EvalStatement extends DPLParserBaseVisitor<Node> {
 
     private Node evalMethodAtanhEmitCatalyst(DPLParser.EvalMethodAtanhContext ctx) {
 
-        if (ctx.getChild(2).getText() == null || ctx.getChild(2).getText().isEmpty()) {
+        if (ctx.evalStatement().getText() == null || ctx.evalStatement().getText().isEmpty()) {
             throw new IllegalArgumentException(
                     "atanh() function is missing required input, it takes values between the range [-1, 1]."
             );
         }
 
-        final Column xCol = ((ColumnNode) visit(ctx.getChild(2))).getColumn();
+        final Column xCol = ((ColumnNode) visit(ctx.evalStatement())).getColumn();
         final UserDefinedFunction atanhUDF = functions.udf(new AtanhFunction(), DataTypes.DoubleType);
 
         final Column res = atanhUDF.apply(xCol);
